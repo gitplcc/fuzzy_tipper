@@ -20,6 +20,7 @@ CPMAddPackage(
   URI "gh:ArthurSonzogni/ftxui@7.0.3"
   OPTIONS
     "FTXUI_BUILD_MODULES ON"
+    "FTXUI_ENABLE_INSTALL OFF"
 )
 target_compile_features(ftxui-modules PUBLIC cxx_std_23)
 
