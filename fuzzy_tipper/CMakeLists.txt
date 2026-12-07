@@ -1,11 +1,14 @@
 add_executable(fuzzy_tipper main.cpp)
 target_sources(
     fuzzy_tipper PRIVATE
-        FILE_SET CXX_MODULES FILES
-            model.cppm
-            presenter.cppm
-            fuzzy_tipper.cppm
-            view.cppm
+        FILE_SET CXX_MODULES
+        BASE_DIRS
+            "${CMAKE_CURRENT_SOURCE_DIR}"
+        FILES
+            fuzzy_tipper/fuzzy_tipper.cppm
+            fuzzy_tipper/model.cppm
+            fuzzy_tipper/presenter.cppm
+            fuzzy_tipper/view.cppm
 )
 
 target_compile_features(fuzzy_tipper PUBLIC cxx_std_23)
