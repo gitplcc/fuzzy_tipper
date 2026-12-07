@@ -4,28 +4,33 @@
 // https://opensource.org/licenses/MIT
 
 #include <fl/Headers.h>
-#include <cstdlib>
-#include <iostream>
-#include <memory>
+
+import tipper;
+import std;
 
 int main() {
-    std::unique_ptr<fl::Engine> engine {fl::FllImporter().fromFile("tipper.fll")};
-
-    std::string status;
-    if (!engine->isReady(&status)) {
-        std::cerr << "Error en el motor fuzzy:\n" << status << std::endl;
+    std::unique_ptr<fl::Engine> engine;
+    try {
+        engine.reset(fl::FllImporter().fromFile("tipper.fll"));
+    } catch (const fl::Exception& exception) {
+        std::cerr << "Error al cargar el motor: " << exception.what() << std::endl;
         return EXIT_FAILURE;
     }
 
-    auto* service = engine->getInputVariable("service");
-    auto* food = engine->getInputVariable("food");
-    auto* tip = engine->getOutputVariable("tip");
+    if (!engine) {
+        std::cerr << "Error al cargar el motor: no se pudo crear." << std::endl;
+        return EXIT_FAILURE;
+    }
 
-    service->setValue(7.5);
-    food->setValue(8.0);
-    engine->process();
+    auto model = tipper::Model::create(std::move(engine));
+    if (!model) {
+        std::cerr << "Error al crear el modelo: " << model.error() << std::endl;
+        return EXIT_FAILURE;
+    }
 
-    std::cout << "Propina calculada: " << tip->getValue() << "%" << std::endl;
+    auto view = tipper::View::create();
+    tipper::Presenter presenter{model->get(), view.get()};
+    presenter.run();
 
     return EXIT_SUCCESS;
 }

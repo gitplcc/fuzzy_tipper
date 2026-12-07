@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.0)
+cmake_minimum_required(VERSION 4.5.1)
 project(tipper VERSION 1.0.0 LANGUAGES CXX)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
@@ -15,5 +15,12 @@ CPMAddPackage(
     "FL_BUILD_EXAMPLES OFF"
 )
 add_library(fuzzylite::static ALIAS staticTarget)
+
+CPMAddPackage(
+  URI "gh:ArthurSonzogni/ftxui@7.0.3"
+  OPTIONS
+    "FTXUI_BUILD_MODULES ON"
+)
+target_compile_features(ftxui-modules PUBLIC cxx_std_23)
 
 add_subdirectory(tipper)

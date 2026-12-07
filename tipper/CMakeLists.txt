@@ -1,7 +1,20 @@
 add_executable(tipper main.cpp)
-target_compile_features(tipper PUBLIC cxx_std_11)
+target_sources(
+    tipper PRIVATE
+        FILE_SET CXX_MODULES FILES
+            model.cppm
+            presenter.cppm
+            tipper.cppm
+            view.cppm
+)
+
+target_compile_features(tipper PUBLIC cxx_std_23)
 set_target_properties(tipper PROPERTIES CXX_EXTENSIONS OFF)
-target_link_libraries(tipper PRIVATE fuzzylite::static)
+target_link_libraries(tipper
+    PRIVATE
+        fuzzylite::static
+        ftxui::modules
+)
 
 # Copiar tipper.fll junto al ejecutable tras compilar
 add_custom_command(TARGET tipper POST_BUILD
