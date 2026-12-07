@@ -4,6 +4,7 @@ project(fuzzy_tipper VERSION 1.0.0 LANGUAGES CXX)
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
 include(CPM)
+include(FeatureSummary)
 
 CPMAddPackage(
   URI "gh:fuzzylite/fuzzylite#fe62b61"
@@ -25,3 +26,23 @@ CPMAddPackage(
 target_compile_features(ftxui-modules PUBLIC cxx_std_23)
 
 add_subdirectory(fuzzy_tipper)
+
+if(CMAKE_CONFIGURATION_TYPES)
+  string(JOIN ", " _fuzzy_tipper_configurations ${CMAKE_CONFIGURATION_TYPES})
+elseif(CMAKE_BUILD_TYPE)
+  set(_fuzzy_tipper_configurations "${CMAKE_BUILD_TYPE}")
+else()
+  set(_fuzzy_tipper_configurations "Not specified")
+endif()
+
+get_target_property(_fuzzy_tipper_compile_features fuzzy_tipper COMPILE_FEATURES)
+
+message(STATUS "")
+message(STATUS "fuzzy_tipper configuration:")
+message(STATUS "  CMake version: ${CMAKE_VERSION}")
+message(STATUS "  Generator: ${CMAKE_GENERATOR}")
+message(STATUS "  C++ compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
+message(STATUS "  Required C++ features: ${_fuzzy_tipper_compile_features}")
+message(STATUS "  Configuration(s): ${_fuzzy_tipper_configurations}")
+message(STATUS "  Build directory: ${CMAKE_BINARY_DIR}")
+feature_summary(WHAT ALL)
