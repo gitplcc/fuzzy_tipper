@@ -3,8 +3,8 @@
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
 
-export module tipper;
+export module fuzzy_tipper;
 
-export import tipper.model;
-export import tipper.presenter;
-export import tipper.view;
+export import fuzzy_tipper.model;
+export import fuzzy_tipper.presenter;
+export import fuzzy_tipper.view;

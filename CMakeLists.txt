@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.5.1)
-project(tipper VERSION 1.0.0 LANGUAGES CXX)
+project(fuzzy_tipper VERSION 1.0.0 LANGUAGES CXX)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
@@ -23,4 +23,4 @@ CPMAddPackage(
 )
 target_compile_features(ftxui-modules PUBLIC cxx_std_23)
 
-add_subdirectory(tipper)
+add_subdirectory(fuzzy_tipper)

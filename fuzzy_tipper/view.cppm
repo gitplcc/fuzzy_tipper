@@ -3,12 +3,12 @@
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
 
-export module tipper.view;
+export module fuzzy_tipper.view;
 
 import ftxui;
 export import std;
 
-namespace tipper {
+namespace fuzzy_tipper {
 
 export class View {
  public:
@@ -79,4 +79,4 @@ export class View {
     std::string status_;
 };
 
-}  // namespace tipper
+}  // namespace fuzzy_tipper

@@ -3,14 +3,14 @@
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
 
-export module tipper.presenter;
+export module fuzzy_tipper.presenter;
 
-import tipper.model;
-import tipper.view;
+import fuzzy_tipper.model;
+import fuzzy_tipper.view;
 
 export import std;
 
-namespace tipper {
+namespace fuzzy_tipper {
 namespace {
 
 auto parseScore(std::string_view value, double& score) -> bool {
@@ -44,4 +44,4 @@ export class Presenter {
     View& view_;
 };
 
-}  // namespace tipper
+}  // namespace fuzzy_tipper

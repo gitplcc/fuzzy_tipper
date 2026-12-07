@@ -9,11 +9,11 @@ module;
 
 #include <cassert>
 
-export module tipper.model;
+export module fuzzy_tipper.model;
 
 export import std;
 
-namespace tipper {
+namespace fuzzy_tipper {
 
 export class Model {
  public:
@@ -71,4 +71,4 @@ export class Model {
     fl::OutputVariable* tip_;
 };
 
-}  // namespace tipper
+}  // namespace fuzzy_tipper

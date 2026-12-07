@@ -5,7 +5,7 @@
 
 #include <fl/Headers.h>
 
-import tipper;
+import fuzzy_tipper;
 import std;
 
 int main() {
@@ -22,14 +22,14 @@ int main() {
         return EXIT_FAILURE;
     }
 
-    auto model = tipper::Model::create(std::move(engine));
+    auto model = fuzzy_tipper::Model::create(std::move(engine));
     if (!model) {
         std::cerr << "Error al crear el modelo: " << model.error() << std::endl;
         return EXIT_FAILURE;
     }
 
-    auto view = tipper::View::create();
-    tipper::Presenter presenter{model->get(), view.get()};
+    auto view = fuzzy_tipper::View::create();
+    fuzzy_tipper::Presenter presenter{model->get(), view.get()};
     presenter.run();
 
     return EXIT_SUCCESS;
