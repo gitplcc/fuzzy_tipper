@@ -4,6 +4,7 @@ project(fuzzy_tipper VERSION 1.0.0 LANGUAGES CXX)
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
 include(CPM)
+include(CMakeDependentOption)
 include(FeatureSummary)
 
 CPMAddPackage(
@@ -25,7 +26,36 @@ CPMAddPackage(
 )
 target_compile_features(ftxui-modules PUBLIC cxx_std_23)
 
+find_package(ICU 74.0 COMPONENTS uc i18n data)
+cmake_dependent_option(
+    FUZZY_TIPPER_BUILD_WITH_ICU
+    "Enable ICU support"
+    ON
+    "ICU_FOUND"
+    OFF
+)
+set_package_properties(
+  ICU
+  PROPERTIES
+    URL https://icu.unicode.org
+    DESCRIPTION "International Components for Unicode"
+    TYPE OPTIONAL
+    PURPOSE "Enables app i18n support"
+)
+
 add_subdirectory(fuzzy_tipper)
+
+configure_file(
+    fuzzy_tipper/fuzzy_tipper/config/config.cppm.in
+    generated/config.cppm
+    @ONLY
+)
+
+add_feature_info(
+  I18N_SUPPORT
+  "${FUZZY_TIPPER_BUILD_WITH_ICU}"
+  "fuzzy_tipper i18n support"
+)
 
 if(CMAKE_CONFIGURATION_TYPES)
   string(JOIN ", " _fuzzy_tipper_configurations ${CMAKE_CONFIGURATION_TYPES})

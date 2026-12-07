@@ -5,8 +5,9 @@
 
 export module fuzzy_tipper.view;
 
+import fuzzy_tipper.config;
 import ftxui;
-export import std;
+import std;
 
 namespace fuzzy_tipper {
 

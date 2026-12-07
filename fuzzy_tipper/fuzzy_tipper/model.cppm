@@ -11,7 +11,8 @@ module;
 
 export module fuzzy_tipper.model;
 
-export import std;
+import fuzzy_tipper.config;
+import std;
 
 namespace fuzzy_tipper {
 

@@ -5,10 +5,10 @@
 
 export module fuzzy_tipper.presenter;
 
+import fuzzy_tipper.config;
 import fuzzy_tipper.model;
 import fuzzy_tipper.view;
-
-export import std;
+import std;
 
 namespace fuzzy_tipper {
 

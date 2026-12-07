@@ -1,0 +1,7 @@
+export module fuzzy_tipper.config;
+
+#cmakedefine01 FUZZY_TIPPER_BUILD_WITH_ICU
+
+export namespace fuzzy_tipper::config {
+inline constexpr bool i18nEnabled = (FUZZY_TIPPER_BUILD_WITH_ICU);
+}  // namespace fuzzy_tipper::config

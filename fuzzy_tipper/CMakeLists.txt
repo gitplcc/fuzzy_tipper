@@ -3,7 +3,9 @@ target_sources(fuzzy_tipper
     PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS
             "${CMAKE_CURRENT_SOURCE_DIR}"
+            "${CMAKE_BINARY_DIR}/generated"
         FILES
+            "${CMAKE_BINARY_DIR}/generated/config.cppm"
             fuzzy_tipper/fuzzy_tipper.cppm
             fuzzy_tipper/model.cppm
             fuzzy_tipper/presenter.cppm
