@@ -11,15 +11,12 @@ import fuzzy_tipper.view;
 export import std;
 
 namespace fuzzy_tipper {
-namespace {
 
 auto parseScore(std::string_view value, double& score) -> bool {
     const auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), score);
     return error == std::errc{} && end == value.data() + value.size() && std::isfinite(score) &&
            score >= 0.0 && score <= 10.0;
 }
-
-}  // namespace
 
 export class Presenter {
  public:
