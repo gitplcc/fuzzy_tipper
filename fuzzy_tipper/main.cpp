@@ -22,7 +22,7 @@ int main() {
         return EXIT_FAILURE;
     }
 
-    auto model = fuzzy_tipper::Model::create(std::move(engine));
+    auto model = fuzzy_tipper::Model::create(std::filesystem::path("tipper.fll"));
     if (!model) {
         std::cerr << "Error al crear el modelo: " << model.error() << std::endl;
         return EXIT_FAILURE;

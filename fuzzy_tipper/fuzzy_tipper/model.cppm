@@ -22,43 +22,10 @@ export class Model {
     Model(Model&&) = delete;
     auto operator=(Model&&) -> Model& = delete;
 
-    static auto create(std::unique_ptr<fl::Engine> engine)
-        -> std::expected<std::reference_wrapper<Model>, std::string> {
-        static std::mutex mutex;
-        static std::unique_ptr<Model> instance;
-        const std::lock_guard lock(mutex);
+    static auto create(const std::filesystem::path& fllPath)
+        -> std::expected<std::reference_wrapper<Model>, std::string>;
 
-        // The first successful call's engine backs the singleton.
-        if (instance) {
-            return std::ref(*instance);
-        }
-
-        if (!engine) {
-            return std::unexpected("Cannot create Model without an engine");
-        }
-
-        try {
-            auto* service = engine->getInputVariable("service");
-            auto* food = engine->getInputVariable("food");
-            auto* tip = engine->getOutputVariable("tip");
-            instance.reset(new Model(std::move(engine), service, food, tip));
-            return std::ref(*instance);
-        } catch (const fl::Exception& exception) {
-            return std::unexpected(std::string(exception.what()));
-        }
-    }
-
-    double computeTip(double service, double food) {
-        assert(service_ != nullptr && food_ != nullptr && tip_ != nullptr);
-
-        assert(service >= service_->getMinimum() && service <= service_->getMaximum());
-        assert(food >= food_->getMinimum() && food <= food_->getMaximum());
-
-        service_->setValue(service);
-        food_->setValue(food);
-        engine_->process();
-        return tip_->getValue();
-    }
+    auto computeTip(double service, double food) -> double;
 
  private:
     Model(std::unique_ptr<fl::Engine> engine, fl::InputVariable* service, fl::InputVariable* food,
