@@ -12,7 +12,8 @@ namespace fuzzy_tipper {
 
 export class View {
  public:
-    using CalculateHandler = std::function<void(std::string_view, std::string_view)>;
+    using CalculateHandler =
+        std::function<void(std::string_view, std::string_view, std::string_view)>;
 
     View(const View&) = delete;
     auto operator=(const View&) -> View& = delete;
@@ -35,6 +36,7 @@ export class View {
 
     std::string serviceValue_;
     std::string foodValue_;
+    std::string invoiceTotalValue_;
     std::string status_;
 };
 
