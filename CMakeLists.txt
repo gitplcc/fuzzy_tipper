@@ -26,7 +26,7 @@ CPMAddPackage(
 )
 target_compile_features(ftxui-modules PUBLIC cxx_std_23)
 
-find_package(ICU 74.0 COMPONENTS uc i18n data)
+find_package(ICU 74.0 COMPONENTS uc i18n data io)
 cmake_dependent_option(
     FUZZY_TIPPER_BUILD_WITH_ICU
     "Enable ICU support"

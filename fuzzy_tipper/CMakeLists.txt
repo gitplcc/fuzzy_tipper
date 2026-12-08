@@ -23,6 +23,16 @@ target_link_libraries(fuzzy_tipper
         fuzzylite::static
         ftxui::modules
 )
+if (FUZZY_TIPPER_BUILD_WITH_ICU)
+    target_compile_definitions(fuzzy_tipper PRIVATE FUZZY_TIPPER_BUILD_WITH_ICU=1)
+    target_link_libraries(fuzzy_tipper
+    PRIVATE
+        ICU::uc
+        ICU::i18n
+        ICU::data
+        ICU::io
+)
+endif()
 
 # Copiar tipper.fll junto al ejecutable tras compilar
 add_custom_command(TARGET fuzzy_tipper POST_BUILD

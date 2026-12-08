@@ -20,9 +20,13 @@
       "hidden": true,
       "inherits": "base",
       "generator": "Visual Studio 18 2026",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "architecture": {
         "value": "x64",
         "strategy": "set"
+      },
+      "cacheVariables": {
+        "CMAKE_VS_GLOBALS": "VcpkgEnableManifest=true"
       },
       "condition": {
         "type": "equals",
