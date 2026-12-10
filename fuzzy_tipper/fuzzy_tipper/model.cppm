@@ -11,8 +11,10 @@ module;
 
 export module fuzzy_tipper.model;
 
-import fuzzy_tipper.config;
 import std;
+
+import fuzzy_tipper.config;
+import fuzzy_tipper.i18n;
 
 namespace fuzzy_tipper {
 
@@ -23,20 +25,21 @@ export class Model {
     Model(Model&&) = delete;
     auto operator=(Model&&) -> Model& = delete;
 
-    static auto create(const std::filesystem::path& fllPath)
-        -> std::expected<std::reference_wrapper<Model>, std::string>;
+    static auto create(const std::filesystem::path& fllPath, const I18n& tr)
+        -> std::expected<std::unique_ptr<Model>, std::string>;
 
     auto computeTip(double service, double food) -> double;
 
  private:
     Model(std::unique_ptr<fl::Engine> engine, fl::InputVariable* service, fl::InputVariable* food,
-          fl::OutputVariable* tip) noexcept
-        : engine_(std::move(engine)), service_(service), food_(food), tip_(tip) {}
+          fl::OutputVariable* tip, const I18n& tr) noexcept
+        : engine_(std::move(engine)), service_(service), food_(food), tip_(tip), tr_(tr) {}
 
     std::unique_ptr<fl::Engine> engine_;
     fl::InputVariable* service_;
     fl::InputVariable* food_;
     fl::OutputVariable* tip_;
+    const I18n& tr_;
 };
 
 }  // namespace fuzzy_tipper

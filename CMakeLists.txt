@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 4.5.1)
 project(fuzzy_tipper VERSION 1.0.0 LANGUAGES CXX)
 
+include(GNUInstallDirs)
+
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
 include(CPM)
@@ -33,6 +35,26 @@ cmake_dependent_option(
     ON
     "ICU_FOUND"
     OFF
+)
+if(FUZZY_TIPPER_BUILD_WITH_ICU)
+  set(FUZZY_TIPPER_I18N_ENABLED true)
+else()
+  set(FUZZY_TIPPER_I18N_ENABLED false)
+endif()
+if(IS_ABSOLUTE "${CMAKE_INSTALL_BINDIR}")
+  set(_fuzzy_tipper_install_bindir "${CMAKE_INSTALL_BINDIR}")
+else()
+  set(_fuzzy_tipper_install_bindir "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}")
+endif()
+if(IS_ABSOLUTE "${CMAKE_INSTALL_DATADIR}")
+  set(_fuzzy_tipper_install_datadir "${CMAKE_INSTALL_DATADIR}/fuzzy_tipper")
+else()
+  set(_fuzzy_tipper_install_datadir
+    "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_DATADIR}/fuzzy_tipper")
+endif()
+file(RELATIVE_PATH FUZZY_TIPPER_INSTALL_DATADIR_RELATIVE
+  "${_fuzzy_tipper_install_bindir}"
+  "${_fuzzy_tipper_install_datadir}"
 )
 set_package_properties(
   ICU

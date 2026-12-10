@@ -7,4 +7,5 @@ export module fuzzy_tipper;
 
 export import fuzzy_tipper.model;
 export import fuzzy_tipper.presenter;
+export import fuzzy_tipper.utils;
 export import fuzzy_tipper.view;

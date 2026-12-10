@@ -3,66 +3,47 @@
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
 
+#include <cstdio>
 #include <cstdlib>
 
-import fuzzy_tipper.config;
-import fuzzy_tipper;
 import std;
 
-[[nodiscard]] auto getLocaleFromEnv() -> std::string {
-    if constexpr (fuzzy_tipper::config::I18nEnabled) {
-        constexpr std::array<std::string_view, 3> EnvVarNames{"LC_ALL", "LC_MESSAGES", "LANG"};
-        std::string LocaleName;
-        for (auto EnvVarName : EnvVarNames) {
-            if (auto rslt = fuzzy_tipper::getEnv(EnvVarName)) {
-                LocaleName = *rslt;
-                break;
-            }
+import fuzzy_tipper;
+import fuzzy_tipper.config;
+import fuzzy_tipper.i18n;
+
+int main(int argc, char* argv[]) {
+    auto executableDirectory = std::filesystem::current_path();
+    if (argc > 0 && argv[0] != nullptr) {
+        executableDirectory = std::filesystem::absolute(argv[0]).parent_path();
+    }
+    auto dataDirectory = executableDirectory / fuzzy_tipper::config::InstallDataDirRelative;
+    if (!std::filesystem::exists(dataDirectory / "tipper.fll")) {
+        dataDirectory = executableDirectory;
+    }
+    const auto locale = fuzzy_tipper::getLocaleFromEnv();
+    auto tr = [&] {
+        if constexpr (fuzzy_tipper::config::I18nEnabled) {
+            const auto resourceBundlePath = dataDirectory / "i18n" / "fuzzy_tipper.dat";
+            const auto resourceBundlePathString = resourceBundlePath.string();
+            return fuzzy_tipper::I18n::create(locale, resourceBundlePathString.c_str());
+        } else {
+            return fuzzy_tipper::I18n::create(locale);
         }
-
-        if (LocaleName.empty()) {
-            const auto& locale{icu::Locale::getDefault()};
-            //, while (icu::Locale::getDefault().isBogus()) {
-            std::cerr << "No se pudo determinar la configuración regional predeterminada."
-                      << std::endl;
-            LocaleName = std::string{"C"};
-        }
-
-        // icu::Locale::getDefault(), while (icu::Locale::getDefault().isBogus()) {
-        //     std::cerr << "Error al obtener la configuración regional predeterminada." <<
-        //     std::endl; return std::string{"es_ES.UTF-8"};
-        // }
-        return LocaleName;
-    } else {
-        return std::string{"C"};
-    }
-}
-
-int main() {
-    // Keep the runtime character encoding for FTXUI while localizing numeric stream facets.
-    try {
-        const std::locale userLocale("");
-        const std::locale appLocale{userLocale, std::locale::classic(), std::locale::ctype};
-        std::locale::global(appLocale);
-    } catch (const std::runtime_error&) {
-        // Fallback if the system's locale string isn't supported by the C++ runtime
-        std::locale::global(std::locale::classic());
-    }
-    std::cout.imbue(std::locale());
-    std::cerr.imbue(std::locale());
-
-    if constexpr (fuzzy_tipper::config::I18nEnabled) {
-        std::println("Configuración regional predeterminada: {}", getLocaleFromEnv());
-    }
-
-    auto model = fuzzy_tipper::Model::create(std::filesystem::path{"tipper.fll"});
-    if (!model) {
-        std::cerr << model.error() << std::endl;
+    }();
+    if (!tr) {
+        std::println(stderr, "Failed to initialize internationalization: {}", tr.error());
         return EXIT_FAILURE;
     }
 
-    auto view = fuzzy_tipper::View::create();
-    fuzzy_tipper::Presenter presenter{model->get(), view.get()};
+    auto model = fuzzy_tipper::Model::create(dataDirectory / "tipper.fll", *tr);
+    if (!model) {
+        std::println(stderr, "{}", model.error());
+        return EXIT_FAILURE;
+    }
+
+    fuzzy_tipper::View view{*tr};
+    fuzzy_tipper::Presenter presenter{**model, view, *tr};
     presenter.run();
 
     return EXIT_SUCCESS;

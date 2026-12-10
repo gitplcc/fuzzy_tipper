@@ -1,0 +1,19 @@
+// Copyright (c) 2026 Pedro Luis Castedo Cepeda
+//
+// This software is released under the MIT License.
+// https://opensource.org/licenses/MIT
+
+es {
+    model_create_error_load_engine { "Error al cargar el motor: {what}" }
+    model_create_error_cant_create_engine { "Error al cargar el motor: no se pudo crear." }
+    model_create_error_cant_create_model { "Error al crear el modelo: {what}" }
+    presenter_run_error_parse { "Introduce puntuaciones entre 0 y 10 y un total de factura no negativo." }
+    presenter_run_error_total_too_big { "El total de factura es demasiado grande." }
+    presenter_run_total_msg { "Propina: {percent}% ({tip}). Total con propina: {total}" }
+    view_create_interface_form_calculate_button { "Calcular" }
+    view_create_interface_form_title { "Calculadora de propinas" }
+    view_create_interface_form_service_label { "Servicio: " }
+    view_create_interface_form_meal_label { "Comida: " }
+    view_create_interface_form_total_label { "Total factura: " }
+    view_create_interface_form_info_label { "Pulsa Escape para salir." }
+}

@@ -5,21 +5,7 @@
 
 module fuzzy_tipper.view;
 
-import ftxui;
-import std;
-
 namespace fuzzy_tipper {
-
-auto View::create() -> std::reference_wrapper<View> {
-    static std::mutex mutex;
-    static std::unique_ptr<View> instance;
-    const std::lock_guard lock(mutex);
-
-    if (!instance) {
-        instance.reset(new View());
-    }
-    return std::ref(*instance);
-}
 
 void View::run(const CalculateHandler& onCalculate) {
     auto screen = ftxui::ScreenInteractive::TerminalOutput();
@@ -29,30 +15,52 @@ void View::run(const CalculateHandler& onCalculate) {
 
 auto View::createInterface(const CalculateHandler& onCalculate, ftxui::ScreenInteractive& screen)
     -> ftxui::Component {
-    auto serviceInput = ftxui::Input(&serviceValue_, "0-10");
-    auto foodInput = ftxui::Input(&foodValue_, "0-10");
-    auto invoiceTotalInput = ftxui::Input(&invoiceTotalValue_, "0.00");
-    auto calculateButton =
-        ftxui::Button("Calcular", [this, &onCalculate] {
-            onCalculate(serviceValue_, foodValue_, invoiceTotalValue_);
-        });
+    constexpr fuzzy_tipper::MsgKey CalcButtonCaption{"view_create_interface_form_calculate_button",
+                                                     "Calculate"};
+    constexpr fuzzy_tipper::MsgKey FormTitleCaption{"view_create_interface_form_title",
+                                                    "Tip calculator"};
+    constexpr fuzzy_tipper::MsgKey ServiceLabelCaption{"view_create_interface_form_service_label",
+                                                       "Service: "};
+    constexpr fuzzy_tipper::MsgKey MealLabelCaption{"view_create_interface_form_meal_label",
+                                                    "Meal: "};
+    constexpr fuzzy_tipper::MsgKey TotalLabelCaption{"view_create_interface_form_total_label",
+                                                     "Total invoice: "};
+    constexpr fuzzy_tipper::MsgKey InfoLabelCaption{"view_create_interface_form_info_label",
+                                                    "Press Escape to exit."};
 
+    const auto valorationRange = tr_.numberRange(0, 10);
+    auto serviceInput = ftxui::Input(&serviceValue_, valorationRange);
+    auto foodInput = ftxui::Input(&foodValue_, valorationRange);
+    auto invoiceTotalInput = ftxui::Input(&invoiceTotalValue_, tr_.number(0.00));
+    auto currencySuffix = ftxui::text(" " + tr_.currencySymbol());
+
+    auto calculateButton = ftxui::Button(tr_.msg(CalcButtonCaption), [this, &onCalculate] {
+        onCalculate(serviceValue_, foodValue_, invoiceTotalValue_);
+    });
     auto form =
         ftxui::Container::Vertical({serviceInput, foodInput, invoiceTotalInput, calculateButton});
-    auto renderer = ftxui::Renderer(
-        form, [this, serviceInput, foodInput, invoiceTotalInput, calculateButton] {
-            return ftxui::vbox({
-                       ftxui::text("Calculadora de propinas"),
-                       ftxui::separator(),
-                       ftxui::hbox({ftxui::text("Servicio: "), serviceInput->Render()}),
-                       ftxui::hbox({ftxui::text("Comida: "), foodInput->Render()}),
-                       ftxui::hbox({ftxui::text("Total factura: "), invoiceTotalInput->Render()}),
-                       calculateButton->Render(),
-                       ftxui::text(status_),
-                       ftxui::text("Pulsa Escape para salir."),
-                   }) |
-                   ftxui::border;
-        });
+    auto renderer = ftxui::Renderer(form, [this, serviceInput, foodInput, invoiceTotalInput,
+                                           currencySuffix, calculateButton, FormTitleCaption,
+                                           ServiceLabelCaption, MealLabelCaption, TotalLabelCaption,
+                                           InfoLabelCaption] {
+        auto status = ftxui::text(status_);
+        if (statusIsError_) {
+            status = status | ftxui::color(ftxui::Color::Red);
+        }
+
+        return ftxui::vbox({
+                   ftxui::text(tr_.msg(FormTitleCaption)) | ftxui::bold | ftxui::center,
+                   ftxui::separator(),
+                   ftxui::hbox({ftxui::text(tr_.msg(ServiceLabelCaption)), serviceInput->Render()}),
+                   ftxui::hbox({ftxui::text(tr_.msg(MealLabelCaption)), foodInput->Render()}),
+                   ftxui::hbox({ftxui::text(tr_.msg(TotalLabelCaption)),
+                                invoiceTotalInput->Render(), currencySuffix}),
+                   calculateButton->Render(),
+                   status,
+                   ftxui::text(tr_.msg(InfoLabelCaption)),
+               }) |
+               ftxui::border;
+    });
 
     return ftxui::CatchEvent(renderer, [&screen](ftxui::Event event) {
         if (event == ftxui::Event::Escape) {

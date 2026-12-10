@@ -11,56 +11,34 @@ module;
 
 module fuzzy_tipper.model;
 
-import std;
-
 namespace fuzzy_tipper {
 
-class ScopedGlobalLocale {
- public:
-    explicit ScopedGlobalLocale(const std::locale& locale)
-        : previous_{std::locale::global(locale)} {}
-
-    ~ScopedGlobalLocale() {
-        std::locale::global(previous_);
-    }
-
-    ScopedGlobalLocale(const ScopedGlobalLocale&) = delete;
-    auto operator=(const ScopedGlobalLocale&) -> ScopedGlobalLocale& = delete;
-
- private:
-    std::locale previous_;
-};
-
-auto Model::create(const std::filesystem::path& fllPath)
-    -> std::expected<std::reference_wrapper<Model>, std::string> {
-    static std::mutex mutex;
-    static std::unique_ptr<Model> instance;
-    const std::lock_guard lock(mutex);
-
-    if (instance) {
-        return std::ref(*instance);
-    }
-
+auto Model::create(const std::filesystem::path& fllPath, const I18n& tr)
+    -> std::expected<std::unique_ptr<Model>, std::string> {
     std::unique_ptr<fl::Engine> engine;
     try {
-        const ScopedGlobalLocale fllLocale{std::locale::classic()};
         engine.reset(fl::FllImporter().fromFile(fllPath.string()));
     } catch (const fl::Exception& exception) {
-        return std::unexpected(std::string("Error al cargar el motor: ") + exception.what());
+        constexpr MsgKey errorKey{"model_create_error_load_engine",
+                                  "Error loading engine: {what}"};
+        return std::unexpected(tr.msg(errorKey, {{"what", exception.what()}}));
     }
 
     if (!engine) {
-        return std::unexpected("Error al cargar el motor: no se pudo crear.");
+        constexpr MsgKey errorKey{"model_create_error_cant_create_engine",
+                                  "Error loading engine: could not create it."};
+        return std::unexpected(tr.msg(errorKey));
     }
 
     try {
         auto* service = engine->getInputVariable("service");
         auto* food = engine->getInputVariable("food");
         auto* tip = engine->getOutputVariable("tip");
-        instance.reset(new Model(std::move(engine), service, food, tip));
-        return std::ref(*instance);
+        return std::unique_ptr<Model>(new Model(std::move(engine), service, food, tip, tr));
     } catch (const fl::Exception& exception) {
-        return std::unexpected(std::string("Error al crear el modelo: ") + exception.what());
+        constexpr MsgKey errorKey{"model_create_error_cant_create_model",
+                                  "Error creating model: {what}"};
+        return std::unexpected(tr.msg(errorKey, {{"what", exception.what()}}));
     }
 }
 

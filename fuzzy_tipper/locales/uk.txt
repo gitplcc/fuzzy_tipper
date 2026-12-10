@@ -1,0 +1,29 @@
+// Copyright (c) 2026 Pedro Luis Castedo Cepeda
+//
+// This software is released under the MIT License.
+// https://opensource.org/licenses/MIT
+
+uk {
+    model_create_error_load_engine { "Помилка завантаження рушія: {what}" }
+    model_create_error_cant_create_engine { "Помилка завантаження рушія: не вдалося створити." }
+    model_create_error_cant_create_model { "Помилка створення моделі: {what}" }
+    presenter_run_error_parse { "Введіть оцінки від 0 до 10 і невід’ємну суму рахунку." }
+    presenter_run_error_total_too_big { "Сума рахунку надто велика." }
+    presenter_run_total_msg { "Чайові: {percent}% ({tip}). Разом із чайовими: {total}" }
+    view_create_interface_form_calculate_button { "Обчислити" }
+    view_create_interface_form_title { "Калькулятор чайових" }
+    view_create_interface_form_service_label { "Сервіс: " }
+    view_create_interface_form_meal_label { "Їжа: " }
+    view_create_interface_form_total_label { "Сума рахунку: " }
+    view_create_interface_form_info_label { "Натисніть Escape, щоб вийти." }
+    main_invoice_due {
+        "{user}: {count, plural, "
+        "=0 {немає рахунків до сплати}"
+        "one {# рахунок до сплати}"
+        "few {# рахунки до сплати}"
+        "many {# рахунків до сплати}"
+        "other {# рахунку до сплати}"
+        "} на загальну суму {total}; "
+        "термін сплати — {due_date, date, medium}."
+    }
+}

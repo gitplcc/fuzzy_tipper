@@ -1,9 +1,7 @@
 export module fuzzy_tipper.config;
 
-#if !defined(FUZZY_TIPPER_BUILD_WITH_ICU)
-#define FUZZY_TIPPER_BUILD_WITH_ICU 0
-#endif
-
 export namespace fuzzy_tipper::config {
-inline constexpr bool I18nEnabled = (FUZZY_TIPPER_BUILD_WITH_ICU);
+inline constexpr bool I18nEnabled = @FUZZY_TIPPER_I18N_ENABLED@;
+inline constexpr char InstallDataDirRelative[] =
+    "@FUZZY_TIPPER_INSTALL_DATADIR_RELATIVE@";
 }  // namespace fuzzy_tipper::config

@@ -5,10 +5,6 @@
 
 module fuzzy_tipper.presenter;
 
-import fuzzy_tipper.model;
-import fuzzy_tipper.view;
-import std;
-
 namespace fuzzy_tipper {
 
 auto parseNumber(std::string_view value, double& number) -> bool {
@@ -34,8 +30,10 @@ auto Presenter::run() -> void {
         double invoiceTotal;
         if (!parseScore(serviceValue, service) || !parseScore(foodValue, food) ||
             !parseNumber(invoiceTotalValue, invoiceTotal) || invoiceTotal < 0.0) {
-            view_.setStatus(
-                "Introduce puntuaciones entre 0 y 10 y un total de factura no negativo.");
+            constexpr MsgKey errorKey{
+                "presenter_run_error_parse",
+                "Enter scores from 0 to 10 and a non-negative invoice total."};
+            view_.setErrorStatus(tr_.msg(errorKey));
             return;
         }
 
@@ -43,15 +41,17 @@ auto Presenter::run() -> void {
         const double tipAmount = invoiceTotal * (tipPercentage / 100.0);
         const double totalWithTip = invoiceTotal + tipAmount;
         if (!std::isfinite(tipAmount) || !std::isfinite(totalWithTip)) {
-            view_.setStatus("El total de factura es demasiado grande.");
+            constexpr MsgKey errorKey{"presenter_run_error_total_too_big",
+                                      "The invoice total is too large."};
+            view_.setErrorStatus(tr_.msg(errorKey));
             return;
         }
 
-        std::ostringstream result;
-        result.imbue(std::locale::classic());
-        result << std::fixed << std::setprecision(2) << "Propina: " << tipPercentage << "% ("
-               << tipAmount << "). Total con propina: " << totalWithTip;
-        view_.setStatus(result.str());
+        constexpr MsgKey resultKey{"presenter_run_total_msg",
+                                   "Tip: {percent}% ({tip}). Total with tip: {total}"};
+        view_.setStatus(tr_.msg(resultKey, {{"percent", tr_.number(tipPercentage)},
+                                            {"tip", tr_.currency(tipAmount)},
+                                            {"total", tr_.currency(totalWithTip)}}));
     });
 }
 

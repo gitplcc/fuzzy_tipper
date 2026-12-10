@@ -5,9 +5,12 @@
 
 export module fuzzy_tipper.view;
 
-import fuzzy_tipper.config;
-import ftxui;
 import std;
+
+import ftxui;
+
+import fuzzy_tipper.config;
+import fuzzy_tipper.i18n;
 
 namespace fuzzy_tipper {
 
@@ -21,24 +24,30 @@ export class View {
     View(View&&) = delete;
     auto operator=(View&&) -> View& = delete;
 
-    static auto create() -> std::reference_wrapper<View>;
+    explicit View(const I18n& tr) noexcept : tr_(tr) {}
 
     void run(const CalculateHandler& onCalculate);
 
     void setStatus(std::string status) {
         status_ = std::move(status);
+        statusIsError_ = false;
+    }
+
+    void setErrorStatus(std::string status) {
+        status_ = std::move(status);
+        statusIsError_ = true;
     }
 
  private:
-    View() = default;
-
     auto createInterface(const CalculateHandler& onCalculate, ftxui::ScreenInteractive& screen)
         -> ftxui::Component;
 
+    const I18n& tr_;
     std::string serviceValue_;
     std::string foodValue_;
     std::string invoiceTotalValue_;
     std::string status_;
+    bool statusIsError_ = false;
 };
 
 }  // namespace fuzzy_tipper
