@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu:
+    name: Ubuntu 26.04
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up CMake and Ninja
+        uses: lukka/get-cmake@v4.5.1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            clang-22 clang-tools-22 g++-15 libicu-dev
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build -G Ninja
+          -DCMAKE_CXX_COMPILER=/usr/lib/llvm-22/bin/clang++
+          -DCMAKE_CXX_COMPILER_CLANG_SCAN_DEPS=/usr/lib/llvm-22/bin/clang-scan-deps
+          -DCMAKE_CXX_MODULE_STD=ON
+          -DCMAKE_CXX_FLAGS=-stdlib=libstdc++
+          -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel 2
+
+      - name: Configure without ICU
+        run: >-
+          cmake -S . -B build -G Ninja
+          -DCMAKE_CXX_COMPILER=/usr/lib/llvm-22/bin/clang++
+          -DCMAKE_CXX_COMPILER_CLANG_SCAN_DEPS=/usr/lib/llvm-22/bin/clang-scan-deps
+          -DCMAKE_CXX_MODULE_STD=ON
+          -DCMAKE_CXX_FLAGS=-stdlib=libstdc++
+          -DCMAKE_BUILD_TYPE=Release
+          -DFUZZY_TIPPER_BUILD_WITH_ICU=OFF
+
+      - name: Build without ICU
+        run: cmake --build build --parallel 2
+
+  windows:
+    name: Windows 2022
+    runs-on: windows-2022
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1.13.0
+        with:
+          arch: x64
+
+      - name: Set up CMake and Ninja
+        uses: lukka/get-cmake@v4.5.1
+
+      - name: Set up vcpkg
+        uses: lukka/run-vcpkg@v11.6
+        with:
+          vcpkgDirectory: ${{ runner.temp }}/vcpkg
+          vcpkgGitCommitId: ba0a3af9dbabc56fb515bf9d43f0ab12f95668f0
+          doNotCache: false
+
+      - name: Configure
+        shell: pwsh
+        run: |
+          $toolchain = Join-Path $env:RUNNER_TEMP "vcpkg\scripts\buildsystems\vcpkg.cmake"
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=cl `
+            -DCMAKE_BUILD_TYPE=Release "-DCMAKE_TOOLCHAIN_FILE=$toolchain"
+
+      - name: Build
+        run: cmake --build build --parallel 2
